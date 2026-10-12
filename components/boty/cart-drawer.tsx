@@ -2,6 +2,7 @@
 
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import {
   Drawer,
   DrawerClose,
@@ -12,12 +13,19 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer"
 import { useCart } from "./cart-context"
+import { formatMYR } from "@/lib/currency"
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
 
 export function CartDrawer() {
   const { items, removeItem, updateQuantity, isOpen, setIsOpen, itemCount, subtotal } = useCart()
+  const router = useRouter()
 
-  const shipping = 0
-  const total = subtotal + shipping
+  const remainingForFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal
+
+  const goToCheckout = () => {
+    setIsOpen(false)
+    router.push("/checkout")
+  }
 
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen} direction="right">
@@ -59,7 +67,7 @@ export function CartDrawer() {
                   {/* Product Details */}
                   <div className="flex-1 min-w-0">
                     <h3 className="font-serif text-base text-foreground mb-1 font-semibold">{item.name}</h3>
-                    <p className="text-muted-foreground mb-3 text-sm">{item.description}</p>
+                    <p className="text-muted-foreground mb-3 text-sm">{item.size} · {item.description}</p>
                     
                     {/* Quantity Controls */}
                     <div className="flex items-center gap-3">
@@ -96,7 +104,7 @@ export function CartDrawer() {
 
                   {/* Price */}
                   <div className="text-right">
-                    <p className="font-medium text-foreground">${item.price * item.quantity}</p>
+                    <p className="font-medium text-foreground whitespace-nowrap">{formatMYR(item.price * item.quantity)}</p>
                   </div>
                 </div>
               ))}
@@ -110,21 +118,23 @@ export function CartDrawer() {
             <div className="space-y-2 text-sm">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
-                <span>${subtotal}</span>
+                <span>{formatMYR(subtotal)}</span>
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Shipping</span>
-                <span>{shipping === 0 ? 'Free' : `$${shipping}`}</span>
+                <span>Calculated at checkout</span>
               </div>
-              <div className="flex justify-between text-base font-medium text-foreground pt-2 border-t border-border/50">
-                <span>Total</span>
-                <span>${total}</span>
-              </div>
+              <p className="text-xs text-primary pt-2 border-t border-border/50">
+                {remainingForFreeShipping > 0
+                  ? `Add ${formatMYR(remainingForFreeShipping)} more for free standard shipping in Malaysia`
+                  : "You qualify for free standard shipping in Malaysia"}
+              </p>
             </div>
 
             {/* Checkout Button */}
             <button
               type="button"
+              onClick={goToCheckout}
               className="w-full bg-primary text-primary-foreground py-4 rounded-full font-medium hover:bg-primary/90 boty-transition"
             >
               Checkout

@@ -4,10 +4,12 @@ import { useState } from "react"
 import Link from "next/link"
 import { Menu, X, ShoppingBag, Search, User } from "lucide-react"
 import { CartDrawer } from "./cart-drawer"
+import { SearchDialog } from "./search-dialog"
 import { useCart } from "./cart-context"
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const { setIsOpen, itemCount } = useCart()
 
   return (
@@ -33,13 +35,13 @@ export function Header() {
               Shop
             </Link>
             <Link
-              href="/"
+              href="/about"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
             >
               About
             </Link>
             <Link
-              href="/"
+              href="/fragrance-notes"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
             >
               Fragrances
@@ -55,6 +57,7 @@ export function Header() {
           <div className="flex items-center gap-4">
             <button
               type="button"
+              onClick={() => setIsSearchOpen(true)}
               className="p-2 text-foreground/70 hover:text-foreground boty-transition"
               aria-label="Search"
             >
@@ -84,6 +87,7 @@ export function Header() {
         </div>
 
         <CartDrawer />
+        <SearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} />
 
         {/* Mobile Navigation */}
         <div
@@ -91,7 +95,7 @@ export function Header() {
             isMenuOpen ? "max-h-64 pb-6" : "max-h-0"
           }`}
         >
-          <div className="flex flex-col gap-4 pt-4 border-t border-border/50">
+          <div className="flex flex-col gap-4 pt-4 border-t border-border/50" onClick={() => setIsMenuOpen(false)}>
             <Link
               href="/shop"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
@@ -99,19 +103,19 @@ export function Header() {
               Shop
             </Link>
             <Link
-              href="/"
+              href="/about"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
             >
               About
             </Link>
             <Link
-              href="/"
+              href="/fragrance-notes"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
             >
               Fragrances
             </Link>
             <Link
-              href="/"
+              href="/account"
               className="text-sm tracking-wide text-foreground/70 hover:text-foreground boty-transition"
             >
               Account

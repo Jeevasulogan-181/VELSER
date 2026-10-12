@@ -1,9 +1,12 @@
 "use client"
 
-import { createContext, useContext, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
+import type { Product } from "@/lib/products"
 
 export interface CartItem {
   id: string
+  productId: string
+  size: string
   name: string
   description: string
   price: number
@@ -13,7 +16,7 @@ export interface CartItem {
 
 interface CartContextType {
   items: CartItem[]
-  addItem: (item: Omit<CartItem, "quantity">) => void
+  addItem: (product: Product, options?: { size?: string; quantity?: number; openCart?: boolean }) => void
   removeItem: (id: string) => void
   updateQuantity: (id: string, quantity: number) => void
   clearCart: () => void
@@ -25,23 +28,61 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
 
+const STORAGE_KEY = "velser-cart"
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isOpen, setIsOpen] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
 
-  const addItem = (newItem: Omit<CartItem, "quantity">) => {
+  // Restore the cart after a refresh or a round trip to the payment gateway
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      if (saved) setItems(JSON.parse(saved))
+    } catch {
+      // Ignore unreadable storage
+    }
+    setHydrated(true)
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    } catch {
+      // Storage unavailable; the cart still works for this visit
+    }
+  }, [items, hydrated])
+
+  const addItem: CartContextType["addItem"] = (product, options = {}) => {
+    const size = options.size ?? product.sizes[0]
+    const quantity = options.quantity ?? 1
+    const id = `${product.id}__${size}`
     setItems(currentItems => {
-      const existingItem = currentItems.find(item => item.id === newItem.id)
+      const existingItem = currentItems.find(item => item.id === id)
       if (existingItem) {
         return currentItems.map(item =>
-          item.id === newItem.id
-            ? { ...item, quantity: item.quantity + 1 }
+          item.id === id
+            ? { ...item, quantity: item.quantity + quantity }
             : item
         )
       }
-      return [...currentItems, { ...newItem, quantity: 1 }]
+      return [
+        ...currentItems,
+        {
+          id,
+          productId: product.id,
+          size,
+          name: product.name,
+          description: product.description,
+          price: product.price,
+          image: product.image,
+          quantity,
+        },
+      ]
     })
-    setIsOpen(true)
+    if (options.openCart ?? true) setIsOpen(true)
   }
 
   const removeItem = (id: string) => {

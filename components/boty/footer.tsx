@@ -9,19 +9,20 @@ const footerLinks = {
     { name: "Eau de Parfum", href: "/shop?category=parfum" },
     { name: "Eau de Toilette", href: "/shop?category=toilette" },
     { name: "Perfume Oils", href: "/shop?category=oils" },
-    { name: "Gift Sets", href: "/shop?category=sets" }
+    { name: "Gift Sets", href: "/shop?category=sets" },
+    { name: "Travel", href: "/shop?category=travel" }
   ],
   about: [
-    { name: "Our Story", href: "/" },
-    { name: "Fragrance Notes", href: "/" },
-    { name: "Sustainability", href: "/" },
-    { name: "Press", href: "/" }
+    { name: "Our Story", href: "/about" },
+    { name: "Fragrance Notes", href: "/fragrance-notes" },
+    { name: "Sustainability", href: "/sustainability" },
+    { name: "Press", href: "/press" }
   ],
   support: [
-    { name: "Contact Us", href: "/" },
-    { name: "FAQ", href: "/" },
-    { name: "Shipping", href: "/" },
-    { name: "Returns", href: "/" }
+    { name: "Contact Us", href: "/contact" },
+    { name: "FAQ", href: "/faq" },
+    { name: "Shipping", href: "/shipping" },
+    { name: "Returns", href: "/returns" }
   ]
 }
 
@@ -45,7 +46,7 @@ export function Footer() {
             </p>
             <div className="flex gap-4">
               <a
-                href="https://x.com/Kerroudjm"
+                href="https://www.instagram.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-background flex items-center justify-center text-foreground/60 hover:text-foreground boty-transition boty-shadow"
@@ -54,7 +55,7 @@ export function Footer() {
                 <Instagram className="w-4 h-4" />
               </a>
               <a
-                href="https://x.com/Kerroudjm"
+                href="https://www.facebook.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-background flex items-center justify-center text-foreground/60 hover:text-foreground boty-transition boty-shadow"
@@ -63,7 +64,7 @@ export function Footer() {
                 <Facebook className="w-4 h-4" />
               </a>
               <a
-                href="https://x.com/Kerroudjm"
+                href="https://x.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-10 h-10 rounded-full bg-background flex items-center justify-center text-foreground/60 hover:text-foreground boty-transition boty-shadow"
@@ -130,13 +131,13 @@ export function Footer() {
         <div className="pt-10 border-t border-border/50">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} Velser. All rights reserved.
+              © {new Date().getFullYear()} Velser Malaysia. All rights reserved. Prices in Ringgit Malaysia (MYR).
             </p>
             <div className="flex gap-6">
-              <Link href="/" className="text-sm text-muted-foreground hover:text-foreground boty-transition">
+              <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground boty-transition">
                 Privacy Policy
               </Link>
-              <Link href="/" className="text-sm text-muted-foreground hover:text-foreground boty-transition">
+              <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground boty-transition">
                 Terms of Service
               </Link>
             </div>

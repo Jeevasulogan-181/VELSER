@@ -5,143 +5,19 @@ import Image from "next/image"
 import Link from "next/link"
 import { ShoppingBag } from "lucide-react"
 import { useCart } from "./cart-context"
+import { products, type Category } from "@/lib/products"
+import { formatMYR } from "@/lib/currency"
 
-type Category = "parfum" | "oil" | "toilette"
-
-const products = [
-  // Eau de Toilette
-  {
-    id: "amber-radiance",
-    name: "Amber Radiance",
-    description: "Golden amber & bergamot",
-    price: 88,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    badge: "Bestseller",
-    category: "toilette" as Category
-  },
-  {
-    id: "citrus-noir",
-    name: "Citrus Noir",
-    description: "Zesty citrus & dark musk",
-    price: 78,
-    originalPrice: null,
-    image: "/images/products/eye-serum-bottles.png",
-    badge: null,
-    category: "toilette" as Category
-  },
-  {
-    id: "midnight-bloom",
-    name: "Midnight Bloom",
-    description: "Jasmine & white florals",
-    price: 92,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    badge: "New",
-    category: "toilette" as Category
-  },
-  {
-    id: "golden-musk",
-    name: "Golden Musk",
-    description: "Soft musk & warm woods",
-    price: 72,
-    originalPrice: 85,
-    image: "/images/products/spray-bottles.png",
-    badge: "Sale",
-    category: "toilette" as Category
-  },
-  // Eau de Parfum
-  {
-    id: "noir-oud",
-    name: "Noir Oud",
-    description: "Smoky oud & dark amber",
-    price: 145,
-    originalPrice: null,
-    image: "/images/products/cream-jars-colored.png",
-    badge: null,
-    category: "parfum" as Category
-  },
-  {
-    id: "velvet-vanilla",
-    name: "Velvet Vanilla",
-    description: "Warm vanilla & tonka bean",
-    price: 98,
-    originalPrice: 128,
-    image: "/images/products/tube-bottles.png",
-    badge: "Sale",
-    category: "parfum" as Category
-  },
-  {
-    id: "golden-dusk",
-    name: "Golden Dusk",
-    description: "Saffron, rose & sandalwood",
-    price: 165,
-    originalPrice: null,
-    image: "/images/products/jars-wooden-lid.png",
-    badge: "Bestseller",
-    category: "parfum" as Category
-  },
-  {
-    id: "black-rose",
-    name: "Black Rose",
-    description: "Dark rose & black pepper",
-    price: 135,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-lavender.png",
-    badge: null,
-    category: "parfum" as Category
-  },
-  // Perfume Oils
-  {
-    id: "oud-elixir",
-    name: "Oud Elixir",
-    description: "Concentrated oud perfume oil",
-    price: 110,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    badge: "New",
-    category: "oil" as Category
-  },
-  {
-    id: "rose-attar",
-    name: "Rose Attar",
-    description: "Pure Damascus rose oil",
-    price: 68,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    badge: null,
-    category: "oil" as Category
-  },
-  {
-    id: "sandalwood-essence",
-    name: "Sandalwood Essence",
-    description: "Creamy sandalwood oil",
-    price: 62,
-    originalPrice: null,
-    image: "/images/products/spray-bottles.png",
-    badge: null,
-    category: "oil" as Category
-  },
-  {
-    id: "amber-elixir",
-    name: "Amber Elixir",
-    description: "Rich amber & spice oil",
-    price: 85,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-cream.png",
-    badge: "Bestseller",
-    category: "oil" as Category
-  }
-]
+type GridCategory = Extract<Category, "parfum" | "oils" | "toilette">
 
 const categories = [
-  { value: "parfum" as Category, label: "Parfum" },
-  { value: "oil" as Category, label: "Oil" },
-  { value: "toilette" as Category, label: "Toilette" }
+  { value: "parfum" as GridCategory, label: "Parfum" },
+  { value: "oils" as GridCategory, label: "Oil" },
+  { value: "toilette" as GridCategory, label: "Toilette" }
 ]
 
 export function ProductGrid() {
-  const [selectedCategory, setSelectedCategory] = useState<Category>("parfum")
+  const [selectedCategory, setSelectedCategory] = useState<GridCategory>("parfum")
   const [isVisible, setIsVisible] = useState(false)
   const [isTransitioning, setIsTransitioning] = useState(false)
   const [headerVisible, setHeaderVisible] = useState(false)
@@ -151,7 +27,7 @@ export function ProductGrid() {
   
   const filteredProducts = products.filter(product => product.category === selectedCategory)
 
-  const handleCategoryChange = (category: Category) => {
+  const handleCategoryChange = (category: GridCategory) => {
     if (category !== selectedCategory) {
       setIsTransitioning(true)
       setTimeout(() => {
@@ -231,7 +107,7 @@ export function ProductGrid() {
             <div
               className="absolute top-1 bottom-1 bg-foreground rounded-full transition-all duration-300 ease-out shadow-sm"
               style={{
-                left: selectedCategory === 'parfum' ? '4px' : selectedCategory === 'oil' ? 'calc(33.333% + 2px)' : 'calc(66.666%)',
+                left: selectedCategory === 'parfum' ? '4px' : selectedCategory === 'oils' ? 'calc(33.333% + 2px)' : 'calc(66.666%)',
                 width: 'calc(33.333% - 4px)'
               }}
             />
@@ -296,13 +172,7 @@ export function ProductGrid() {
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
-                      addItem({
-                        id: product.id,
-                        name: product.name,
-                        description: product.description,
-                        price: product.price,
-                        image: product.image
-                      })
+                      addItem(product)
                     }}
                     aria-label="Add to cart"
                   >
@@ -315,10 +185,10 @@ export function ProductGrid() {
                   <h3 className="font-serif text-lg text-foreground mb-1">{product.name}</h3>
                   <p className="text-sm text-muted-foreground mb-3">{product.description}</p>
                   <div className="flex items-center gap-2">
-                    <span className="font-medium text-foreground">${product.price}</span>
+                    <span className="font-medium text-foreground">{formatMYR(product.price)}</span>
                     {product.originalPrice && (
                       <span className="text-sm text-muted-foreground line-through">
-                        ${product.originalPrice}
+                        {formatMYR(product.originalPrice)}
                       </span>
                     )}
                   </div>

@@ -1,163 +1,37 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { Suspense, useState, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { ShoppingBag, SlidersHorizontal, X } from "lucide-react"
 import { Header } from "@/components/boty/header"
 import { Footer } from "@/components/boty/footer"
+import { useCart } from "@/components/boty/cart-context"
+import { products, categoryLabels, type Category, type Product } from "@/lib/products"
+import { formatMYR } from "@/lib/currency"
 
-const products = [
-  // Eau de Toilette
-  {
-    id: "amber-radiance",
-    name: "Amber Radiance",
-    description: "Golden amber & bergamot",
-    price: 88,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    badge: "Bestseller",
-    category: "toilette"
-  },
-  {
-    id: "citrus-noir",
-    name: "Citrus Noir",
-    description: "Zesty citrus & dark musk",
-    price: 78,
-    originalPrice: null,
-    image: "/images/products/eye-serum-bottles.png",
-    badge: null,
-    category: "toilette"
-  },
-  {
-    id: "midnight-bloom",
-    name: "Midnight Bloom",
-    description: "Jasmine & white florals",
-    price: 92,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    badge: "New",
-    category: "toilette"
-  },
-  {
-    id: "golden-musk",
-    name: "Golden Musk",
-    description: "Soft musk & warm woods",
-    price: 72,
-    originalPrice: 85,
-    image: "/images/products/spray-bottles.png",
-    badge: "Sale",
-    category: "toilette"
-  },
-  // Eau de Parfum
-  {
-    id: "noir-oud",
-    name: "Noir Oud",
-    description: "Smoky oud & dark amber",
-    price: 145,
-    originalPrice: null,
-    image: "/images/products/cream-jars-colored.png",
-    badge: null,
-    category: "parfum"
-  },
-  {
-    id: "velvet-vanilla",
-    name: "Velvet Vanilla",
-    description: "Warm vanilla & tonka bean",
-    price: 98,
-    originalPrice: 128,
-    image: "/images/products/tube-bottles.png",
-    badge: "Sale",
-    category: "parfum"
-  },
-  {
-    id: "golden-dusk",
-    name: "Golden Dusk",
-    description: "Saffron, rose & sandalwood",
-    price: 165,
-    originalPrice: null,
-    image: "/images/products/jars-wooden-lid.png",
-    badge: "Bestseller",
-    category: "parfum"
-  },
-  {
-    id: "black-rose",
-    name: "Black Rose",
-    description: "Dark rose & black pepper",
-    price: 135,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-lavender.png",
-    badge: null,
-    category: "parfum"
-  },
-  // Perfume Oils
-  {
-    id: "oud-elixir",
-    name: "Oud Elixir",
-    description: "Concentrated oud perfume oil",
-    price: 110,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    badge: "New",
-    category: "oils"
-  },
-  {
-    id: "rose-attar",
-    name: "Rose Attar",
-    description: "Pure Damascus rose oil",
-    price: 68,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    badge: null,
-    category: "oils"
-  },
-  {
-    id: "sandalwood-essence",
-    name: "Sandalwood Essence",
-    description: "Creamy sandalwood oil",
-    price: 62,
-    originalPrice: null,
-    image: "/images/products/spray-bottles.png",
-    badge: null,
-    category: "oils"
-  },
-  {
-    id: "amber-elixir",
-    name: "Amber Elixir",
-    description: "Rich amber & spice oil",
-    price: 85,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-cream.png",
-    badge: "Bestseller",
-    category: "oils"
-  },
-  // Sets & Travel
-  {
-    id: "discovery-set",
-    name: "Discovery Set",
-    description: "5 miniature eau de parfum",
-    price: 45,
-    originalPrice: null,
-    image: "/images/products/mask.jpg",
-    badge: null,
-    category: "sets"
-  },
-  {
-    id: "travel-spray",
-    name: "Travel Spray",
-    description: "Refillable 10ml atomizer",
-    price: 32,
-    originalPrice: null,
-    image: "/images/products/toner.jpg",
-    badge: "New",
-    category: "travel"
-  }
-]
+const categories: ("all" | Category)[] = ["all", "parfum", "toilette", "oils", "sets", "travel"]
 
-const categories = ["all", "parfum", "toilette", "oils", "sets", "travel"]
+const categoryLabel = (category: "all" | Category) =>
+  category === "all" ? "All" : categoryLabels[category]
 
 export default function ShopPage() {
-  const [selectedCategory, setSelectedCategory] = useState("all")
+  return (
+    <Suspense>
+      <ShopContent />
+    </Suspense>
+  )
+}
+
+function ShopContent() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const param = searchParams.get("category")
+  const selectedCategory = categories.includes(param as Category) ? (param as Category) : "all"
+  const setSelectedCategory = (category: "all" | Category) => {
+    router.replace(category === "all" ? "/shop" : `/shop?category=${category}`, { scroll: false })
+  }
   const [showFilters, setShowFilters] = useState(false)
   const [isVisible, setIsVisible] = useState(false)
   const gridRef = useRef<HTMLDivElement>(null)
@@ -237,7 +111,7 @@ export default function ShopPage() {
                       : "bg-card text-foreground/70 hover:text-foreground boty-shadow"
                   }`}
                 >
-                  {category}
+                  {categoryLabel(category)}
                 </button>
               ))}
             </div>
@@ -276,7 +150,7 @@ export default function ShopPage() {
                           : "bg-card text-foreground boty-shadow"
                       }`}
                     >
-                      {category}
+                      {categoryLabel(category)}
                     </button>
                   ))}
                 </div>
@@ -311,11 +185,12 @@ function ProductCard({
   index, 
   isVisible 
 }: { 
-  product: typeof products[0]
+  product: Product
   index: number
   isVisible: boolean
 }) {
   const [imageLoaded, setImageLoaded] = useState(false)
+  const { addItem } = useCart()
 
   return (
     <Link
@@ -364,6 +239,8 @@ function ProductCard({
             className="absolute bottom-4 right-4 w-12 h-12 rounded-full bg-background/90 backdrop-blur-sm flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 boty-transition boty-shadow"
             onClick={(e) => {
               e.preventDefault()
+              e.stopPropagation()
+              addItem(product)
             }}
             aria-label="Add to cart"
           >
@@ -376,10 +253,10 @@ function ProductCard({
           <h3 className="font-serif text-xl text-foreground mb-1">{product.name}</h3>
           <p className="text-sm text-muted-foreground mb-4">{product.description}</p>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-medium text-foreground">${product.price}</span>
+            <span className="text-lg font-medium text-foreground">{formatMYR(product.price)}</span>
             {product.originalPrice && (
               <span className="text-sm text-muted-foreground line-through">
-                ${product.originalPrice}
+                {formatMYR(product.originalPrice)}
               </span>
             )}
           </div>

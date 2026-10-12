@@ -7,7 +7,7 @@ const testimonials = [
   {
     id: 1,
     name: "Sarah M.",
-    location: "New York",
+    location: "Kuala Lumpur",
     rating: 5,
     text: "Amber Radiance gets compliments every single time I wear it. It's now a permanent part of my morning routine.",
     product: "Amber Radiance"
@@ -15,7 +15,7 @@ const testimonials = [
   {
     id: 2,
     name: "Emma L.",
-    location: "Los Angeles",
+    location: "Petaling Jaya",
     rating: 5,
     text: "Finally, a perfume that actually lasts all day. No more reapplying every few hours. Velvet Vanilla is unreal.",
     product: "Velvet Vanilla"
@@ -23,7 +23,7 @@ const testimonials = [
   {
     id: 3,
     name: "Jessica R.",
-    location: "Chicago",
+    location: "Penang",
     rating: 5,
     text: "Noir Oud is absolutely divine. It's rich, smoky, and turns heads the second I walk into a room.",
     product: "Noir Oud"
@@ -31,7 +31,7 @@ const testimonials = [
   {
     id: 4,
     name: "Maria K.",
-    location: "Miami",
+    location: "Johor Bahru",
     rating: 5,
     text: "I've tried countless perfumes but nothing compares to Velser. Absolutely transformative on my skin.",
     product: "Golden Dusk"
@@ -39,7 +39,7 @@ const testimonials = [
   {
     id: 5,
     name: "Sophie T.",
-    location: "Seattle",
+    location: "Kota Kinabalu",
     rating: 5,
     text: "The bottle is beautiful and the black and gold packaging feels genuinely luxe. Great gift for myself.",
     product: "Black Rose"
@@ -47,7 +47,7 @@ const testimonials = [
   {
     id: 6,
     name: "Anna P.",
-    location: "Boston",
+    location: "Ipoh",
     rating: 5,
     text: "Oud Elixir lasts on my skin for over 12 hours. A little truly goes a long way with this one.",
     product: "Oud Elixir"
@@ -55,7 +55,7 @@ const testimonials = [
   {
     id: 7,
     name: "Claire B.",
-    location: "Austin",
+    location: "Kuching",
     rating: 5,
     text: "The Rose Attar is perfection. It's delicate, warm, and unmistakably real Damascus rose.",
     product: "Rose Attar"
@@ -63,7 +63,7 @@ const testimonials = [
   {
     id: 8,
     name: "Lily W.",
-    location: "Portland",
+    location: "Melaka",
     rating: 5,
     text: "I love that Velser is cruelty-free with refillable bottles. Great scents that align with my values.",
     product: "Amber Elixir"
@@ -71,7 +71,7 @@ const testimonials = [
   {
     id: 9,
     name: "Rachel D.",
-    location: "Denver",
+    location: "Shah Alam",
     rating: 5,
     text: "Midnight Bloom is so elegant and not overpowering, just pure floral goodness that lasts all evening.",
     product: "Midnight Bloom"

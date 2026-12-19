@@ -7,7 +7,7 @@ const { standard, express } = shippingMethods
 // Contact details shown on the Contact page — replace with the business's real details.
 export const contactDetails = {
   email: "hello@velser.com.my",
-  whatsapp: "+60 12-345 6789",
+  whatsapp: "+60 16-665 7509",
   hours: "Monday – Friday, 10am – 6pm (MYT)",
   location: "Kuala Lumpur, Malaysia",
 }
@@ -52,9 +52,16 @@ export const infoPages: InfoPage[] = [
       { heading: "Heart notes", body: ["The character of the fragrance — florals, spices and amber that emerge as the top notes fade and last several hours."] },
       { heading: "Base notes", body: ["The lasting trail — oud, sandalwood, musk and vanilla that anchor the scent and linger on skin well into the evening."] },
       {
-        heading: "Choosing a concentration",
+        heading: "Our two signatures",
         body: [
-          "Eau de Parfum is our richest spray concentration, ideal for evenings and lasting impressions. Eau de Toilette is lighter and brighter for everyday wear. Perfume Oils are alcohol-free, wear close to the skin, and last the longest — well suited to Malaysia's warm climate.",
+          "CALYREN — A Trace of Joy. Top: Bergamot, Pine, Eucalyptus, White Peach. Heart: Marshmallow, Green Apple, Jasmine Petals, Rose. Base: Clearwood, Vanilla, Ambrofix™, White Musk. Unisex, made for everyday wear.",
+          "AURELIAN — A Trace, Made Yours. A luminous, golden Eau de Parfum for her, launching soon in 50 ml and a 3 ml Trial Edition.",
+        ],
+      },
+      {
+        heading: "Why Eau de Parfum",
+        body: [
+          "Eau de Parfum has a richer concentration of fragrance oils than Eau de Toilette, so it wears longer and develops more fully on the skin — well suited to Malaysia's warm climate when applied to pulse points.",
         ],
       },
     ],
@@ -85,11 +92,12 @@ export const infoPages: InfoPage[] = [
     title: "Frequently asked questions",
     intro: "Quick answers to the questions we hear most often.",
     sections: [
-      { heading: "Which payment methods do you accept?", body: ["FPX online banking with all major Malaysian banks, Visa, Mastercard and American Express credit or debit cards, e-wallets (Touch 'n Go eWallet, GrabPay, Boost, ShopeePay) and DuitNow QR. All prices are charged in Ringgit Malaysia (MYR)."] },
+      { heading: "How do I place an order?", body: ["Add your fragrance to the cart and go to checkout. Fill in your delivery details and tap \"Send order on WhatsApp\": WhatsApp opens with your order typed out, ready to send. We reply to confirm stock and share payment details (online bank transfer or DuitNow). Your order ships once payment is received. All prices are in Ringgit Malaysia (MYR)."] },
       { heading: "Do prices include tax?", body: ["Yes. All prices shown are in MYR and include applicable taxes. Delivery charges, if any, are shown at checkout before you pay."] },
       { heading: "Do you deliver to Sabah and Sarawak?", body: ["Yes, we deliver throughout Malaysia, including Sabah, Sarawak and Labuan. Delivery to East Malaysia usually takes 4–7 business days."] },
-      { heading: "How long does a fragrance last?", body: ["Our Eau de Parfum typically lasts 8–12 hours, Eau de Toilette 4–6 hours, and Perfume Oils can last a full day on skin."] },
-      { heading: "Can I try before committing to a full bottle?", body: ["Our Discovery Set includes five 5ml miniatures so you can wear each scent for a week before choosing your signature."] },
+      { heading: "Is CALYREN in stock?", body: ["Yes. CALYREN is available now at the launch price of RM 169 (normally RM 189). Send your order on WhatsApp and we'll confirm it and share payment details. Your bottle ships once payment is received."] },
+      { heading: "When is AURELIAN available?", body: ["AURELIAN is coming soon in a 50 ml bottle and a 3 ml Trial Edition. Subscribe to our newsletter to be told the moment it launches."] },
+      { heading: "Can I try before committing to a full bottle?", body: ["Yes — AURELIAN will also be available as a 3 ml Trial Edition, so you can wear it for a few days before choosing the 50 ml bottle."] },
     ],
   },
   {
@@ -111,7 +119,7 @@ export const infoPages: InfoPage[] = [
     sections: [
       { heading: "Return window", body: ["Returns are accepted within 30 days of purchase for products that are unused and still sealed in their original packaging."] },
       { heading: "How to return", body: [`Email ${contactDetails.email} with your order number. We'll send you return instructions and a prepaid label for orders within Malaysia.`] },
-      { heading: "Refunds", body: ["Approved refunds are made in MYR to your original payment method — FPX refunds go to your bank account, card refunds to your card, and e-wallet refunds to your e-wallet — usually within 7–14 business days."] },
+      { heading: "Refunds", body: ["Approved refunds are made in MYR by bank transfer to the account you paid from, usually within 7–14 business days."] },
       { heading: "Damaged items", body: ["If your order arrives damaged, contact us within 7 days with a photo and we'll send a replacement at no cost."] },
     ],
   },
@@ -123,7 +131,7 @@ export const infoPages: InfoPage[] = [
     sections: [
       { heading: "What we collect", body: ["Your name, email address, phone number and delivery address when you place an order or subscribe to our newsletter, and basic analytics about how our website is used."] },
       { heading: "How we use it", body: ["To process and deliver your orders, communicate with you about your purchases, and — if you opt in — send you news and offers. We never sell your personal data."] },
-      { heading: "Payments", body: ["Payments are processed by our licensed payment provider. Velser does not store your full card details or online banking credentials."] },
+      { heading: "Payments", body: ["Orders are placed through WhatsApp and paid by bank transfer or DuitNow. Velser never asks for your card details or online banking credentials — never share them with anyone claiming to be us."] },
       { heading: "Your rights", body: [`Under the PDPA you may request access to, or correction of, your personal data, or withdraw consent for marketing at any time by emailing ${contactDetails.email}.`] },
     ],
   },
@@ -134,7 +142,7 @@ export const infoPages: InfoPage[] = [
     intro: "By using this website and placing an order, you agree to the following terms.",
     sections: [
       { heading: "Pricing", body: ["All prices are in Ringgit Malaysia (MYR) and include applicable taxes. We reserve the right to change prices at any time; the price charged is the price shown at checkout."] },
-      { heading: "Orders", body: ["An order is confirmed once payment has been successfully received. We may cancel an order and issue a full refund if a product becomes unavailable."] },
+      { heading: "Orders", body: ["An order is confirmed once we have replied to it on WhatsApp and payment has been received. We may cancel an order and issue a full refund if a product becomes unavailable."] },
       { heading: "Delivery", body: ["We deliver within Malaysia only. Delivery times are estimates and may vary during public holidays and peak periods."] },
       { heading: "Governing law", body: ["These terms are governed by the laws of Malaysia."] },
     ],

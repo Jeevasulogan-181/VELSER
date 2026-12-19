@@ -33,7 +33,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    ".next-ivory/types/**/*.ts",
+    ".next-ivory/dev/types/**/*.ts",
+    ".next-admin/types/**/*.ts",
+    ".next-admin/dev/types/**/*.ts",
+    ".next-gold/types/**/*.ts",
+    ".next-gold/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

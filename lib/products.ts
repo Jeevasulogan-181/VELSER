@@ -1,282 +1,121 @@
-// Single source of truth for the catalog. All prices are in Malaysian Ringgit (MYR).
+// Product types and helpers. All prices are in Malaysian Ringgit (MYR).
+// The live catalog is stored in data/products.json and managed from the admin panel;
+// seedProducts below is only used to create that file the first time.
 
-export type Category = "parfum" | "toilette" | "oils" | "sets" | "travel"
+export type Category = "her" | "him" | "unisex"
+
+// in-stock: normal sale · preorder: can be bought now, ships from launchDate · coming-soon: not for sale yet
+export type Availability = "in-stock" | "preorder" | "coming-soon"
+
+export interface ScentNotes {
+  top: string[]
+  heart: string[]
+  base: string[]
+}
 
 export interface Product {
   id: string
   name: string
-  description: string
+  /** Line printed on the bottle */
   tagline: string
+  /** Short line for cards and search */
+  description: string
   longDescription: string
+  /** Ignored while availability is "coming-soon" */
   price: number
   originalPrice: number | null
   image: string
   detailImage: string
-  badge: "Bestseller" | "New" | "Sale" | null
+  badge: string | null
   category: Category
+  concentration: string
+  wear: string
   sizes: string[]
+  notes: ScentNotes
   details: string
   howToUse: string
-  ingredients: string
+  availability: Availability
+  /** ISO date, Malaysia time */
+  launchDate?: string
+  /** Hidden products are not shown in the shop */
+  hidden?: boolean
 }
 
 export const categoryLabels: Record<Category, string> = {
-  parfum: "Eau de Parfum",
-  toilette: "Eau de Toilette",
-  oils: "Perfume Oils",
-  sets: "Gift Sets",
-  travel: "Travel",
+  her: "For Her",
+  him: "For Him",
+  unisex: "Unisex",
 }
 
 export const FREE_SHIPPING_THRESHOLD = 300
 
-export const deliveryInfo = `Free standard shipping within Malaysia on orders over RM ${FREE_SHIPPING_THRESHOLD}. Express delivery is available at checkout. Orders ship from Kuala Lumpur within 1–2 business days: West Malaysia 2–4 business days, Sabah, Sarawak & Labuan 4–7 business days. Returns accepted within 30 days of purchase if the product is unused and sealed.`
+export const deliveryInfo = `Free standard shipping within Malaysia on orders over RM ${FREE_SHIPPING_THRESHOLD}. Express delivery is available at checkout. Orders ship from Kuala Lumpur within 1–2 business days: West Malaysia 2–4 business days, Sabah, Sarawak & Labuan 4–7 business days. Pre-orders ship from the official launch date. Returns accepted within 30 days of purchase if the product is unused and sealed.`
 
-export const products: Product[] = [
-  // Eau de Toilette
+export const seedProducts: Product[] = [
   {
-    id: "amber-radiance",
-    name: "Amber Radiance",
-    description: "Golden amber & bergamot",
-    tagline: "Golden warmth, bottled",
-    longDescription: "A luminous eau de toilette opening with sun-ripened bergamot and settling into a warm heart of golden amber. Designed to feel effortless yet unmistakably rich.",
-    price: 389,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    detailImage: "/images/products/serum.jpg",
-    badge: "Bestseller",
-    category: "toilette",
-    sizes: ["50ml", "100ml"],
-    details: "Amber Radiance layers Calabrian bergamot and pink pepper over a heart of golden amber and cashmere woods. Long-lasting yet light on the skin, it's built for everyday wear that never goes unnoticed.",
-    howToUse: "Spray onto pulse points — wrists, neck, and inner elbows — after showering, when skin is slightly damp for best longevity. Reapply lightly through the day as needed.",
-    ingredients: "Top: Bergamot, Pink Pepper, Mandarin. Heart: Golden Amber, Jasmine, Cashmere Wood. Base: Sandalwood, Vanilla, White Musk.",
-  },
-  {
-    id: "citrus-noir",
-    name: "Citrus Noir",
-    description: "Zesty citrus & dark musk",
-    tagline: "Bright citrus, dark heart",
-    longDescription: "A sharp, energizing eau de toilette that opens with sparkling citrus and settles into a smoky, musky base — daylight and midnight in one bottle.",
-    price: 339,
-    originalPrice: null,
-    image: "/images/products/eye-serum-bottles.png",
-    detailImage: "/images/products/eye-serum-bottles.png",
-    badge: null,
-    category: "toilette",
-    sizes: ["50ml", "100ml"],
-    details: "Citrus Noir pairs Sicilian lemon and grapefruit with black tea and dark musk, finished with a base of vetiver and cedar. Fresh enough for daytime, distinctive enough to wear anywhere.",
-    howToUse: "Spray onto pulse points after showering. Reapply lightly in the afternoon if you want the citrus top notes to resurface.",
-    ingredients: "Top: Sicilian Lemon, Grapefruit, Black Tea. Heart: Neroli, Fig Leaf, Ginger. Base: Dark Musk, Vetiver, Cedarwood.",
-  },
-  {
-    id: "midnight-bloom",
-    name: "Midnight Bloom",
-    description: "Jasmine & white florals",
-    tagline: "White florals after dark",
-    longDescription: "A delicate yet powerful eau de toilette built around night-blooming jasmine and white florals, softened with warm sandalwood.",
-    price: 399,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    detailImage: "/images/products/amber-dropper-bottles.png",
+    id: "calyren",
+    name: "CALYREN",
+    tagline: "A Trace of Joy",
+    description: "Unisex Eau de Parfum · 50 ml",
+    longDescription:
+      "Youthful in spirit. Refined in character. Inspired by fleeting moments of joy that linger as timeless memories.",
+    price: 169,
+    originalPrice: 189,
+    image: "/images/products/calyren-card.jpg",
+    detailImage: "/images/products/calyren-poster.png",
     badge: "New",
-    category: "toilette",
-    sizes: ["50ml", "100ml"],
-    details: "Midnight Bloom combines jasmine sambac and tuberose with a green stem accord, resting on a soft sandalwood and musk base. Elegant, floral, and never overpowering.",
-    howToUse: "Spray onto pulse points and hair for a soft, lingering trail. Best applied in the evening as the florals unfold slowly over the first hour.",
-    ingredients: "Top: Bergamot, Green Leaves, Pear. Heart: Jasmine Sambac, Tuberose, Ylang-Ylang. Base: Sandalwood, White Musk, Vanilla.",
+    category: "unisex",
+    concentration: "Eau de Parfum",
+    wear: "Everyday wear",
+    sizes: ["50ml"],
+    notes: {
+      top: ["Bergamot", "Pine", "Eucalyptus", "White Peach"],
+      heart: ["Marshmallow", "Green Apple", "Jasmine Petals", "Rose"],
+      base: ["Clearwood", "Vanilla", "Ambrofix™", "White Musk"],
+    },
+    details:
+      "CALYREN opens bright and fresh with bergamot, pine and eucalyptus lifted by white peach. Its heart turns soft and playful — marshmallow, crisp green apple, jasmine petals and rose — before settling on a clean, comforting base of clearwood, vanilla, Ambrofix™ and white musk. A unisex signature made for every day.",
+    howToUse:
+      "Spray onto pulse points — wrists, neck and behind the ears — from about 15 cm away. Apply after showering, when skin is slightly damp, for longer wear. Avoid rubbing your wrists together so the top notes can unfold naturally.",
+    availability: "in-stock",
   },
   {
-    id: "golden-musk",
-    name: "Golden Musk",
-    description: "Soft musk & warm woods",
-    tagline: "Soft warmth, quietly bold",
-    longDescription: "A comforting eau de toilette built on soft musk and warm woods, with a gentle golden sweetness that never feels heavy.",
-    price: 319,
-    originalPrice: 369,
-    image: "/images/products/spray-bottles.png",
-    detailImage: "/images/products/spray-bottles.png",
-    badge: "Sale",
-    category: "toilette",
-    sizes: ["50ml", "100ml"],
-    details: "Golden Musk opens with a soft pear and violet accord before settling into a plush musk and cedarwood base with a touch of honeyed amber. Understated, wearable, and endlessly comforting.",
-    howToUse: "Spray onto pulse points morning or evening. Layers beautifully with our other Eau de Toilette scents for a custom signature.",
-    ingredients: "Top: Pear, Violet Leaf, Pink Pepper. Heart: Iris, Heliotrope, Honey Accord. Base: White Musk, Cedarwood, Amber.",
-  },
-  // Eau de Parfum
-  {
-    id: "noir-oud",
-    name: "Noir Oud",
-    description: "Smoky oud & dark amber",
-    tagline: "Smoke, gold, and midnight",
-    longDescription: "A bold eau de parfum built around dark, resinous oud and warm amber. Rich, smoky, and unapologetically intense — for evenings that demand presence.",
-    price: 639,
+    id: "aurelian",
+    name: "AURELIAN",
+    tagline: "A Trace, Made Yours",
+    description: "For Her Eau de Parfum · 50 ml & 3 ml",
+    longDescription:
+      "Luminous, warm and quietly radiant. AURELIAN is a golden signature for her — a trace of light that stays with you long after you have gone.",
+    price: 0,
     originalPrice: null,
-    image: "/images/products/cream-jars-colored.png",
-    detailImage: "/images/products/moisturizer.jpg",
-    badge: null,
-    category: "parfum",
-    sizes: ["50ml", "100ml"],
-    details: "Noir Oud opens with smoky saffron and black pepper before revealing a dense heart of Cambodian oud and dark amber, grounded by leather and vetiver in the base. A signature scent built to last well into the night.",
-    howToUse: "Apply sparingly to pulse points — a little goes a long way with this concentrated blend. Best worn for evenings and cooler weather when its full character can unfold.",
-    ingredients: "Top: Saffron, Black Pepper, Bergamot. Heart: Cambodian Oud, Dark Amber, Rose. Base: Leather, Vetiver, Patchouli.",
-  },
-  {
-    id: "velvet-vanilla",
-    name: "Velvet Vanilla",
-    description: "Warm vanilla & tonka bean",
-    tagline: "Warm, soft, unforgettable",
-    longDescription: "A rich eau de parfum wrapped in Madagascar vanilla and tonka bean, softened with a whisper of warm spice. Comforting yet undeniably luxurious.",
-    price: 429,
-    originalPrice: 559,
-    image: "/images/products/tube-bottles.png",
-    detailImage: "/images/products/cleanser.jpg",
-    badge: "Sale",
-    category: "parfum",
-    sizes: ["50ml", "100ml"],
-    details: "Velvet Vanilla combines Madagascar vanilla absolute with tonka bean and cardamom, finished on a base of soft musk and warm woods. A gourmand fragrance designed to feel like a second skin.",
-    howToUse: "Spray onto wrists and neck after your shower routine, when skin is warm and slightly damp, to help the scent settle and last through the day.",
-    ingredients: "Top: Cardamom, Pink Berries, Orange Blossom. Heart: Vanilla Absolute, Tonka Bean, Praline. Base: White Musk, Cedarwood, Benzoin.",
-  },
-  {
-    id: "golden-dusk",
-    name: "Golden Dusk",
-    description: "Saffron, rose & sandalwood",
-    tagline: "Saffron, rose, and gold",
-    longDescription: "A rich eau de parfum blending precious saffron with rose and sandalwood — warm, opulent, and unmistakably luxurious.",
-    price: 729,
-    originalPrice: null,
-    image: "/images/products/jars-wooden-lid.png",
-    detailImage: "/images/products/jars-wooden-lid.png",
-    badge: "Bestseller",
-    category: "parfum",
-    sizes: ["50ml", "100ml"],
-    details: "Golden Dusk opens with saffron and cardamom, moves into a lush heart of Bulgarian rose and geranium, and settles on a base of sandalwood and warm amber. Our most decadent bestseller.",
-    howToUse: "Apply to pulse points after your evening routine, when skin is warm, to allow the saffron and rose to fully develop.",
-    ingredients: "Top: Saffron, Cardamom, Bergamot. Heart: Bulgarian Rose, Geranium, Clove. Base: Sandalwood, Amber, Oud.",
-  },
-  {
-    id: "black-rose",
-    name: "Black Rose",
-    description: "Dark rose & black pepper",
-    tagline: "Dark petals, sharp spice",
-    longDescription: "A moody eau de parfum pairing dark rose with black pepper and patchouli — romantic with an edge.",
-    price: 589,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-lavender.png",
-    detailImage: "/images/products/pump-bottles-lavender.png",
-    badge: null,
-    category: "parfum",
-    sizes: ["50ml", "100ml"],
-    details: "Black Rose opens with black pepper and bergamot, revealing a heart of dark rose and dried plum, grounded by patchouli and dark chocolate accords in the base. A rose fragrance for those who prefer intensity over sweetness.",
-    howToUse: "Apply to pulse points for evening wear. Pairs especially well with cooler weather when the spice and rose notes carry further.",
-    ingredients: "Top: Black Pepper, Bergamot, Dried Plum. Heart: Dark Rose, Patchouli, Clove. Base: Dark Chocolate Accord, Musk, Oud.",
-  },
-  // Perfume Oils
-  {
-    id: "oud-elixir",
-    name: "Oud Elixir",
-    description: "Concentrated oud perfume oil",
-    tagline: "Concentrated, intense, eternal",
-    longDescription: "A pure, oil-based perfume concentrate built around rare oud, offering exceptional depth and longevity without alcohol.",
-    price: 479,
-    originalPrice: null,
-    image: "/images/products/amber-dropper-bottles.png",
-    detailImage: "/images/products/oil.jpg",
-    badge: "New",
-    category: "oils",
-    sizes: ["12ml", "30ml"],
-    details: "Oud Elixir is an alcohol-free perfume oil built on rare aged oud, rose, and saffron. Its oil base means the scent develops slowly on skin and lasts significantly longer than a traditional spray.",
-    howToUse: "Dab a small amount onto pulse points — wrists, neck, and behind the ears. A little is enough; the oil concentration means the scent will bloom gradually over the following hour.",
-    ingredients: "Aged Cambodian Oud, Damascus Rose, Saffron, Amber, Sandalwood, Musk — blended in a fractionated jojoba oil base.",
-  },
-  {
-    id: "rose-attar",
-    name: "Rose Attar",
-    description: "Pure Damascus rose oil",
-    tagline: "Pure rose, nothing else",
-    longDescription: "A single-note perfume oil distilled from pure Damascus rose petals — traditional, concentrated, and unmistakably genuine.",
-    price: 299,
-    originalPrice: null,
-    image: "/images/products/serum-bottles-1.png",
-    detailImage: "/images/products/serum-bottles-1.png",
-    badge: null,
-    category: "oils",
-    sizes: ["12ml", "30ml"],
-    details: "Rose Attar is steam-distilled from Damascus rose petals using a traditional attar process, with no synthetic additives. It's one of the most concentrated rose fragrances we offer.",
-    howToUse: "Dab a small amount onto wrists and neck. As a pure oil, it develops slowly and stays close to the skin rather than projecting outward.",
-    ingredients: "Damascus Rose (Rosa Damascena) Oil in a sandalwood oil base. No synthetic fragrance or alcohol.",
-  },
-  {
-    id: "sandalwood-essence",
-    name: "Sandalwood Essence",
-    description: "Creamy sandalwood oil",
-    tagline: "Creamy, warm, grounding",
-    longDescription: "A single-note perfume oil built on pure Mysore-style sandalwood — smooth, milky, and deeply calming.",
-    price: 269,
-    originalPrice: null,
-    image: "/images/products/spray-bottles.png",
-    detailImage: "/images/products/spray-bottles.png",
-    badge: null,
-    category: "oils",
-    sizes: ["12ml", "30ml"],
-    details: "Sandalwood Essence uses aged sandalwood oil for a creamy, slightly sweet character with none of the sharpness found in synthetic versions. Wears close to the skin and lasts for hours.",
-    howToUse: "Apply to pulse points, or mix a drop with your favorite Eau de Toilette to add warmth and depth to the base.",
-    ingredients: "Aged Sandalwood (Santalum Album) Oil in a fractionated coconut oil base.",
-  },
-  {
-    id: "amber-elixir",
-    name: "Amber Elixir",
-    description: "Rich amber & spice oil",
-    tagline: "Rich amber, warm spice",
-    longDescription: "A concentrated perfume oil built on rich amber and warm spice — deep, cozy, and long-wearing.",
-    price: 369,
-    originalPrice: null,
-    image: "/images/products/pump-bottles-cream.png",
-    detailImage: "/images/products/pump-bottles-cream.png",
-    badge: "Bestseller",
-    category: "oils",
-    sizes: ["12ml", "30ml"],
-    details: "Amber Elixir blends labdanum, benzoin, and warm spice into a dense amber oil, finished with a trace of vanilla. One of our longest-lasting perfume oils.",
-    howToUse: "Dab onto pulse points and let it warm against the skin. A single application typically lasts a full day.",
-    ingredients: "Labdanum, Benzoin, Clove, Cinnamon, Vanilla — blended in a fractionated jojoba oil base.",
-  },
-  // Sets & Travel
-  {
-    id: "discovery-set",
-    name: "Discovery Set",
-    description: "5 miniature eau de parfum",
-    tagline: "Find your signature",
-    longDescription: "Five miniature eaux de parfum from across the house, presented in a keepsake box — the easiest way to find your signature scent, or the perfect gift.",
-    price: 199,
-    originalPrice: null,
-    image: "/images/products/mask.jpg",
-    detailImage: "/images/products/mask.jpg",
-    badge: null,
-    category: "sets",
-    sizes: ["5 × 5ml"],
-    details: "Includes Noir Oud, Velvet Vanilla, Golden Dusk, Black Rose and Amber Radiance in 5ml spray vials. Each vial gives roughly 50 sprays — enough to wear each scent for a week before you choose.",
-    howToUse: "Wear one scent per day on pulse points and note how it develops from morning to evening. Revisit your favourites on different days and in different weather.",
-    ingredients: "See each individual fragrance for its full notes.",
-  },
-  {
-    id: "travel-spray",
-    name: "Travel Spray",
-    description: "Refillable 10ml atomizer",
-    tagline: "Your scent, anywhere",
-    longDescription: "A refillable 10ml metal atomizer that fits in a pocket or clutch — fill it from any Velser spray bottle and take your signature with you.",
-    price: 139,
-    originalPrice: null,
-    image: "/images/products/toner.jpg",
-    detailImage: "/images/products/toner.jpg",
-    badge: "New",
-    category: "travel",
-    sizes: ["10ml"],
-    details: "Brushed metal casing with a glass inner vial and a fine-mist pump. Cabin-friendly for flights and refillable hundreds of times.",
-    howToUse: "Remove the spray cap from your Velser bottle, press the atomizer's base onto the stem and pump a few times to fill. The window shows how much is inside.",
-    ingredients: "Aluminium casing, glass vial, polypropylene pump. Sold empty.",
+    image: "/images/products/aurelian-card.jpg",
+    detailImage: "/images/products/aurelian-detail.jpg",
+    badge: "Coming soon",
+    category: "her",
+    concentration: "Eau de Parfum",
+    wear: "Day to evening",
+    sizes: ["50ml", "3ml Trial Edition"],
+    // PLACEHOLDER notes — confirm the real AURELIAN notes with the client.
+    notes: {
+      top: ["Bergamot", "Pink Pepper", "Mandarin"],
+      heart: ["Jasmine Sambac", "Orange Blossom", "Golden Honey"],
+      base: ["Amber", "Vanilla", "Sandalwood"],
+    },
+    details:
+      "AURELIAN is composed to glow on the skin: a sparkling opening of citrus and pink pepper, a sunlit floral heart, and a warm, golden base that lingers softly. Available in a 50 ml bottle and a 3 ml Trial Edition, so you can make it yours before committing to the full size.",
+    howToUse:
+      "Spray onto pulse points — wrists, neck and inner elbows. For a softer trail, mist into the air and walk through it. The 3 ml Trial Edition is perfect for your bag and for trying the scent over several days.",
+    availability: "coming-soon",
   },
 ]
 
-export function getProduct(id: string) {
-  return products.find((p) => p.id === id)
+export function isPurchasable(product: Product) {
+  return product.availability !== "coming-soon"
+}
+
+const launchFormatter = new Intl.DateTimeFormat("en-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })
+
+/** e.g. "23 December 2026" */
+export function formatLaunchDate(product: Product) {
+  return product.launchDate ? launchFormatter.format(new Date(`${product.launchDate}T00:00:00+08:00`)) : ""
 }

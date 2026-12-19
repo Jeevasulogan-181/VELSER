@@ -1,16 +1,15 @@
 "use client"
 
+import { siteCopy } from "@/lib/site-theme"
 import Link from "next/link"
 import { Instagram, Facebook, Twitter } from "lucide-react"
 
 const footerLinks = {
   shop: [
     { name: "All Fragrances", href: "/shop" },
-    { name: "Eau de Parfum", href: "/shop?category=parfum" },
-    { name: "Eau de Toilette", href: "/shop?category=toilette" },
-    { name: "Perfume Oils", href: "/shop?category=oils" },
-    { name: "Gift Sets", href: "/shop?category=sets" },
-    { name: "Travel", href: "/shop?category=travel" }
+    { name: "AURELIAN — For Her", href: "/product/aurelian" },
+    { name: "CALYREN — Unisex", href: "/product/calyren" },
+    { name: "Shop CALYREN", href: "/#featured" }
   ],
   about: [
     { name: "Our Story", href: "/about" },
@@ -42,7 +41,7 @@ export function Footer() {
           <div className="col-span-2 md:col-span-1">
             <h2 className="font-serif text-3xl text-foreground mb-4">Velser</h2>
             <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-              Luxury fragrances for those who believe scent should be as unforgettable as it looks.
+              {siteCopy.footer}
             </p>
             <div className="flex gap-4">
               <a

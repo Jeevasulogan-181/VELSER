@@ -1,74 +1,55 @@
 "use client"
 
-import { Suspense, useState, type FormEvent, type ReactNode } from "react"
+import { useState, type FormEvent, type ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
-import { ChevronLeft, Lock, ShoppingBag, Landmark, CreditCard, Wallet, QrCode } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { ChevronLeft, MessageCircle, ShoppingBag } from "lucide-react"
 import { Header } from "@/components/boty/header"
 import { Footer } from "@/components/boty/footer"
 import { useCart } from "@/components/boty/cart-context"
+import { useProducts, useStore } from "@/components/boty/store-context"
 import { formatMYR } from "@/lib/currency"
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/products"
+import { FREE_SHIPPING_THRESHOLD, formatLaunchDate } from "@/lib/products"
 import {
-  eWallets,
-  fpxBanks,
   isValidMalaysianPhone,
   isValidPostcode,
   malaysianStates,
-  paymentMethods,
   shippingCost,
   shippingEta,
   shippingMethods,
-  type PaymentMethod,
   type ShippingMethod,
 } from "@/lib/checkout"
-import { saveOrder } from "@/lib/orders"
+import { rememberOrder } from "@/lib/orders"
 
 const inputClass =
   "w-full bg-card border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary boty-transition"
 
-const paymentIcons: Record<PaymentMethod, typeof Landmark> = {
-  fpx: Landmark,
-  card: CreditCard,
-  ewallet: Wallet,
-  duitnow: QrCode,
-}
-
-function newOrderId() {
-  return `VLS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
-}
-
 export default function CheckoutPage() {
-  return (
-    <Suspense>
-      <CheckoutContent />
-    </Suspense>
-  )
-}
-
-function CheckoutContent() {
-  const { items, subtotal } = useCart()
-  const cancelled = useSearchParams().get("cancelled") === "1"
+  const router = useRouter()
+  const { items, subtotal, clearCart } = useCart()
+  const catalog = useProducts()
+  const { checkoutNotice } = useStore()
 
   const [form, setForm] = useState({
-    email: "",
-    phone: "",
     fullName: "",
+    phone: "",
+    email: "",
     address1: "",
     address2: "",
     postcode: "",
     city: "",
     state: "W.P. Kuala Lumpur",
   })
+  const [note, setNote] = useState("")
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("standard")
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("fpx")
-  const [bank, setBank] = useState("")
-  const [wallet, setWallet] = useState(eWallets[0])
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [submitError, setSubmitError] = useState(cancelled ? "Payment was cancelled. Your cart is saved — you can try again." : "")
+  const [submitError, setSubmitError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const preorderProduct = items
+    .map((item) => catalog.find((p) => p.id === item.productId))
+    .find((p) => p?.availability === "preorder")
   const shipping = shippingCost(shippingMethod, form.state, subtotal)
   const total = subtotal + shipping
 
@@ -79,13 +60,12 @@ function CheckoutContent() {
 
   const validate = () => {
     const next: Record<string, string> = {}
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email address"
-    if (!isValidMalaysianPhone(form.phone)) next.phone = "Enter a Malaysian number, e.g. 012-345 6789"
     if (form.fullName.trim().length < 2) next.fullName = "Enter the recipient's full name"
+    if (!isValidMalaysianPhone(form.phone)) next.phone = "Enter a Malaysian number, e.g. 012-345 6789"
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) next.email = "Enter a valid email address"
     if (form.address1.trim().length < 3) next.address1 = "Enter your street address"
     if (!isValidPostcode(form.postcode)) next.postcode = "Postcodes are 5 digits"
     if (form.city.trim().length < 2) next.city = "Enter your city or town"
-    if (paymentMethod === "fpx" && !bank) next.bank = "Choose your bank"
     setErrors(next)
     return Object.keys(next).length === 0
   }
@@ -95,41 +75,34 @@ function CheckoutContent() {
     setSubmitError("")
     if (!validate()) return
 
+    // Open the WhatsApp tab now, while we still have the click: browsers block pop-ups opened after an await.
+    const whatsappTab = window.open("", "_blank")
     setIsSubmitting(true)
-    const orderId = newOrderId()
     try {
-      const response = await fetch("/api/checkout", {
+      const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderId,
           lines: items.map((item) => ({ productId: item.productId, size: item.size, quantity: item.quantity })),
           shippingMethod,
-          paymentMethod,
-          email: form.email,
-          phone: form.phone,
-          postcode: form.postcode,
-          state: form.state,
+          customer: form,
+          note,
         }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || "Something went wrong")
 
-      saveOrder({
-        id: orderId,
+      rememberOrder({
+        id: result.orderId,
         createdAt: new Date().toISOString(),
-        status: "pending",
-        lines: result.lines,
-        subtotal: result.subtotal,
-        shipping: result.shipping,
         total: result.total,
-        shippingMethod,
-        paymentMethod,
-        paymentDetail: paymentMethod === "fpx" ? bank : paymentMethod === "ewallet" ? wallet : undefined,
-        customer: form,
+        summary: items.map((item) => `${item.name} × ${item.quantity}`).join(", "),
       })
-      window.location.href = result.url
+      if (whatsappTab) whatsappTab.location.href = result.whatsappUrl
+      clearCart()
+      router.push(`/checkout/success?order=${encodeURIComponent(result.orderId)}`)
     } catch (err) {
+      whatsappTab?.close()
       setSubmitError(err instanceof Error ? err.message : "Something went wrong")
       setIsSubmitting(false)
     }
@@ -149,7 +122,10 @@ function CheckoutContent() {
             Continue Shopping
           </Link>
 
-          <h1 className="font-serif text-4xl md:text-5xl text-foreground mb-10">Checkout</h1>
+          <h1 className="font-serif text-4xl md:text-5xl text-foreground mb-3">Checkout</h1>
+          <p className="text-muted-foreground mb-10 max-w-xl">
+            Orders are placed on WhatsApp. Fill in your details and we'll open a chat with your order ready to send — we'll confirm it and share payment details there.
+          </p>
 
           {items.length === 0 ? (
             <div className="bg-card rounded-3xl p-12 text-center boty-shadow">
@@ -165,27 +141,25 @@ function CheckoutContent() {
           ) : (
             <form onSubmit={handleSubmit} noValidate className="grid lg:grid-cols-[1fr_420px] gap-10 lg:gap-16 items-start">
               <div className="space-y-10">
-                {/* Contact */}
-                <Section title="Contact">
+                <Section title="Your details">
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Email" error={errors.email}>
-                      <input type="email" autoComplete="email" className={inputClass} value={form.email} onChange={(e) => update("email")(e.target.value)} placeholder="you@example.com" />
+                    <Field label="Full name" error={errors.fullName} className="sm:col-span-2">
+                      <input autoComplete="name" className={inputClass} value={form.fullName} onChange={(e) => update("fullName")(e.target.value)} />
                     </Field>
-                    <Field label="Mobile number" error={errors.phone}>
+                    <Field label="WhatsApp number" error={errors.phone}>
                       <div className="flex">
                         <span className="inline-flex items-center px-4 rounded-l-xl border border-r-0 border-border bg-muted text-muted-foreground text-sm">+60</span>
                         <input type="tel" autoComplete="tel-national" className={`${inputClass} rounded-l-none`} value={form.phone} onChange={(e) => update("phone")(e.target.value)} placeholder="12-345 6789" />
                       </div>
                     </Field>
+                    <Field label="Email (optional)" error={errors.email}>
+                      <input type="email" autoComplete="email" className={inputClass} value={form.email} onChange={(e) => update("email")(e.target.value)} placeholder="you@example.com" />
+                    </Field>
                   </div>
                 </Section>
 
-                {/* Address */}
                 <Section title="Delivery address" note="We deliver within Malaysia only.">
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <Field label="Full name" error={errors.fullName} className="sm:col-span-2">
-                      <input autoComplete="name" className={inputClass} value={form.fullName} onChange={(e) => update("fullName")(e.target.value)} />
-                    </Field>
                     <Field label="Address line 1" error={errors.address1} className="sm:col-span-2">
                       <input autoComplete="address-line1" className={inputClass} value={form.address1} onChange={(e) => update("address1")(e.target.value)} placeholder="No. 12, Jalan Bukit Bintang" />
                     </Field>
@@ -205,13 +179,9 @@ function CheckoutContent() {
                         ))}
                       </select>
                     </Field>
-                    <Field label="Country" className="sm:col-span-2">
-                      <input className={`${inputClass} opacity-70`} value="Malaysia" readOnly />
-                    </Field>
                   </div>
                 </Section>
 
-                {/* Delivery */}
                 <Section title="Delivery method">
                   <div className="space-y-3">
                     {(Object.keys(shippingMethods) as ShippingMethod[]).map((method) => {
@@ -228,68 +198,22 @@ function CheckoutContent() {
                     })}
                   </div>
                   {subtotal < FREE_SHIPPING_THRESHOLD && (
-                    <p className="text-xs text-primary mt-3">
-                      Free standard delivery on orders over {formatMYR(FREE_SHIPPING_THRESHOLD)}.
-                    </p>
+                    <p className="text-xs text-primary mt-3">Free standard delivery on orders over {formatMYR(FREE_SHIPPING_THRESHOLD)}.</p>
                   )}
                 </Section>
 
-                {/* Payment */}
-                <Section title="Payment" note="All transactions are secure and charged in Ringgit Malaysia (MYR).">
-                  <div className="space-y-3">
-                    {paymentMethods.map((method) => {
-                      const Icon = paymentIcons[method.id]
-                      return (
-                        <div key={method.id}>
-                          <OptionCard selected={paymentMethod === method.id} onSelect={() => setPaymentMethod(method.id)}>
-                            <Icon className="w-5 h-5 text-primary flex-shrink-0" />
-                            <div className="flex-1">
-                              <p className="font-medium text-foreground">{method.label}</p>
-                              <p className="text-sm text-muted-foreground">{method.description}</p>
-                            </div>
-                          </OptionCard>
-
-                          {paymentMethod === "fpx" && method.id === "fpx" && (
-                            <div className="mt-3 ml-4 pl-4 border-l border-border">
-                              <Field label="Select your bank" error={errors.bank}>
-                                <select className={`${inputClass} [&>option]:bg-card`} value={bank} onChange={(e) => { setBank(e.target.value); setErrors((er) => ({ ...er, bank: "" })) }}>
-                                  <option value="">Choose bank…</option>
-                                  {fpxBanks.map((b) => (
-                                    <option key={b} value={b}>{b}</option>
-                                  ))}
-                                </select>
-                              </Field>
-                            </div>
-                          )}
-                          {paymentMethod === "ewallet" && method.id === "ewallet" && (
-                            <div className="mt-3 ml-4 pl-4 border-l border-border grid grid-cols-2 gap-2">
-                              {eWallets.map((w) => (
-                                <button
-                                  key={w}
-                                  type="button"
-                                  onClick={() => setWallet(w)}
-                                  className={`px-4 py-3 rounded-xl text-sm border boty-transition ${
-                                    wallet === w ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:text-foreground"
-                                  }`}
-                                >
-                                  {w}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          {paymentMethod === "card" && method.id === "card" && (
-                            <p className="mt-3 ml-4 pl-4 border-l border-border text-sm text-muted-foreground">
-                              You'll enter your card details on the secure payment page.
-                            </p>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
+                <Section title="Note (optional)">
+                  <textarea
+                    rows={3}
+                    maxLength={500}
+                    className={inputClass}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Gift wrapping, a message for the card, delivery instructions…"
+                  />
                 </Section>
               </div>
 
-              {/* Summary */}
               <aside className="bg-card rounded-3xl p-6 lg:p-8 boty-shadow lg:sticky lg:top-28">
                 <h2 className="font-serif text-2xl text-foreground mb-6">Order summary</h2>
                 <div className="space-y-4 mb-6">
@@ -323,7 +247,19 @@ function CheckoutContent() {
                     <span>Total</span>
                     <span>{formatMYR(total)}</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">All prices in MYR, inclusive of applicable taxes.</p>
+                  {preorderProduct && (
+                    <p className="text-xs text-primary bg-primary/10 rounded-xl px-3 py-2 mt-2">
+                      Includes a pre-order: ships from the official launch on {formatLaunchDate(preorderProduct)}.
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-6 rounded-2xl border border-border/70 px-4 py-3 text-xs text-muted-foreground space-y-1">
+                  <p className="font-medium text-foreground">How it works</p>
+                  <p>1. Tap the button — WhatsApp opens with your order typed out.</p>
+                  <p>2. Send the message. We'll confirm stock and share payment details.</p>
+                  <p>3. Once paid, we ship and send you the tracking number.</p>
+                  {checkoutNotice && <p className="pt-1 text-primary">{checkoutNotice}</p>}
                 </div>
 
                 {submitError && (
@@ -335,10 +271,10 @@ function CheckoutContent() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground py-4 rounded-full font-medium hover:bg-primary/90 boty-transition disabled:opacity-60"
+                  className="mt-6 w-full inline-flex items-center justify-center gap-2 bg-[#25D366] text-[#0B3B1E] py-4 rounded-full font-medium hover:brightness-95 boty-transition disabled:opacity-60"
                 >
-                  <Lock className="w-4 h-4" />
-                  {isSubmitting ? "Redirecting to payment…" : `Pay ${formatMYR(total)}`}
+                  <MessageCircle className="w-5 h-5" />
+                  {isSubmitting ? "Opening WhatsApp…" : "Send order on WhatsApp"}
                 </button>
               </aside>
             </form>

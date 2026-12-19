@@ -39,6 +39,7 @@
   --sidebar-accent-foreground: #F3ECD9;
   --sidebar-border: #2E2A1D;
   --sidebar-ring: #D4AF37;
+  --header-shadow: rgba(0, 0, 0, 0.5) 0px 10px 50px;
 }
 
 .dark {
@@ -76,9 +77,123 @@
   --sidebar-ring: #D4AF37;
 }
 
+/* Velser — Alpine Mist theme (default on port 3000: sage, stone & cloud white) */
+html[data-theme="alpine"] {
+  --background: #EEF1EC; /* Cloud white-green */
+  --foreground: #1F2B24; /* Deep forest */
+  --card: #F8FAF6;
+  --card-foreground: #1F2B24;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2B24;
+  --primary: #4F6B57; /* Sage */
+  --primary-foreground: #FFFFFF;
+  --secondary: #E2E8DF;
+  --secondary-foreground: #1F2B24;
+  --muted: #E4E9E1;
+  --muted-foreground: #5C6A60;
+  --accent: #B89A5E; /* Muted gold */
+  --accent-foreground: #1F2B24;
+  --destructive: #A8473F;
+  --destructive-foreground: #6E211B;
+  --border: #D3DCD0;
+  --input: #E4E9E1;
+  --ring: #4F6B57;
+  --sidebar: #F8FAF6;
+  --sidebar-foreground: #1F2B24;
+  --sidebar-primary: #4F6B57;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E2E8DF;
+  --sidebar-accent-foreground: #1F2B24;
+  --sidebar-border: #D3DCD0;
+  --sidebar-ring: #4F6B57;
+  --header-shadow: rgba(31, 43, 36, 0.10) 0px 10px 40px;
+}
+
+/* Alpine Mist uses a lighter, airier serif for headings */
+html[data-theme="alpine"] .font-serif {
+  font-family: var(--font-cormorant), 'Cormorant Garamond', serif;
+  font-weight: 500;
+  /* Cormorant's default old-style figures make 0 look like o in prices and order numbers */
+  font-variant-numeric: lining-nums;
+}
+
+/* Slow drift on the hero photo, like a breeze */
+@keyframes hero-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.animate-hero-zoom {
+  animation: hero-zoom 14s ease-out forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-zoom { animation: none; }
+}
+
+/* Velser — Ivory & Navy theme (port 3001, NEXT_PUBLIC_SITE_THEME=ivory) */
+html[data-theme="ivory"] {
+  --background: #F8F4ED; /* Ivory */
+  --foreground: #1B2440; /* Ink Navy */
+  --card: #FFFFFF;
+  --card-foreground: #1B2440;
+  --popover: #FFFFFF;
+  --popover-foreground: #1B2440;
+  --primary: #1E3A6E; /* Calyren Navy */
+  --primary-foreground: #FFFFFF;
+  --secondary: #EDE6D8;
+  --secondary-foreground: #1B2440;
+  --muted: #F0EADF;
+  --muted-foreground: #6E6A5E;
+  --accent: #B8923A; /* Champagne Gold */
+  --accent-foreground: #FFFFFF;
+  --destructive: #B3443B;
+  --destructive-foreground: #7A1F18;
+  --border: #E4DCCB;
+  --input: #EFE8DA;
+  --ring: #1E3A6E;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #1B2440;
+  --sidebar-primary: #1E3A6E;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EDE6D8;
+  --sidebar-accent-foreground: #1B2440;
+  --sidebar-border: #E4DCCB;
+  --sidebar-ring: #1E3A6E;
+  --header-shadow: rgba(27, 36, 64, 0.10) 0px 10px 40px;
+}
+
+/* Port 3001 — "Velser Oud House": black and gold, Arabian oud style, light sand sections between dark ones */
+html[data-theme="gold"] {
+  --background: #F4EAD7;
+  --foreground: #2B1D14;
+  --card: #FBF6EC;
+  --card-foreground: #2B1D14;
+  --popover: #FBF6EC;
+  --popover-foreground: #2B1D14;
+  --primary: #B8913F;
+  --primary-foreground: #120D09;
+  --muted: #EADBC0;
+  --muted-foreground: #6E5A48;
+  --border: rgba(184, 145, 63, 0.35);
+  --input: rgba(184, 145, 63, 0.45);
+  --ring: #B8913F;
+}
+
 @theme inline {
-  --font-sans: 'DM Sans', 'DM Sans Fallback', sans-serif;
-  --font-serif: 'Playfair Display', 'Playfair Display Fallback', serif;
+  --color-onyx: #120D09;
+  --color-oud: #2B1D14;
+  --color-gold: #C9A24D;
+  --color-gold-deep: #9C7A2F;
+  --color-gold-light: #E8CF8E;
+  --color-sand: #F4EAD7;
+  --color-parchment: #FBF6EC;
+  --color-umber: #6E5A48;
+  --font-display: var(--font-cinzel), 'Cinzel', serif;
+  --font-body: var(--font-mulish), 'Mulish', sans-serif;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), 'DM Sans', sans-serif;
+  --font-serif: var(--font-playfair), 'Playfair Display', serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -173,4 +288,118 @@
 
 .animate-scale-fade-in {
   animation: scale-fade-in 0.6s ease-out;
+}
+
+
+/* ---- Gold site (port 3001): "Velser Oud House" ---- */
+html[data-theme="gold"] body {
+  font-family: var(--font-mulish), 'Mulish', sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  background: #F4EAD7;
+  color: #2B1D14;
+}
+html[data-theme="gold"] ::selection {
+  background: #C9A24D;
+  color: #120D09;
+}
+html[data-theme="gold"] :focus-visible {
+  outline: 2px solid #C9A24D;
+  outline-offset: 3px;
+}
+
+/* Islamic geometric eight-point star lattice, in faint gold, for the dark sections */
+.oud-pattern {
+  background-color: #120D09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C9A24D' stroke-width='1' opacity='0.16'%3E%3Cpath d='M40 6 L48 32 L74 40 L48 48 L40 74 L32 48 L6 40 L32 32 Z'/%3E%3Cpath d='M16 16 L40 26 L64 16 L54 40 L64 64 L40 54 L16 64 L26 40 Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3Cpath d='M0 0 L10 10 M80 0 L70 10 M0 80 L10 70 M80 80 L70 70'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+/* The same lattice, even fainter, on sand */
+.oud-pattern-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%239C7A2F' stroke-width='1' opacity='0.12'%3E%3Cpath d='M40 6 L48 32 L74 40 L48 48 L40 74 L32 48 L6 40 L32 32 Z'/%3E%3Cpath d='M16 16 L40 26 L64 16 L54 40 L64 64 L40 54 L16 64 L26 40 Z'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* The arch (mihrab) frame: a gold line, a gap, then the photo, all with a rounded top */
+.oud-arch {
+  border-radius: 999px 999px 0 0;
+  border: 1.5px solid #C9A24D;
+  padding: 8px;
+}
+.oud-arch > * {
+  border-radius: 999px 999px 0 0;
+  overflow: hidden;
+}
+
+/* Gold metallic text for the largest headings */
+.oud-gilt-text {
+  background: linear-gradient(180deg, #F3DFA2 0%, #C9A24D 55%, #9C7A2F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* The one motion moment: the hero ornament and text settle in on load */
+@keyframes oud-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.oud-rise {
+  animation: oud-rise 1s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oud-rise { animation: none; }
+}
+
+/* Gold buttons. In a layer, so utility classes on the element can still adjust spacing and width. */
+@layer components {
+  .oud-btn,
+  .oud-btn-dark,
+  .oud-btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    padding: 0.95rem 1.9rem;
+    font-family: var(--font-cinzel), 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    border-radius: 2px;
+    transition: background 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+  .oud-btn {
+    color: #120D09;
+    background: linear-gradient(180deg, #EBD496 0%, #C9A24D 60%, #B08A38 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.45);
+  }
+  .oud-btn:hover {
+    background: linear-gradient(180deg, #F3E2B0 0%, #D4B05E 60%, #C09A45 100%);
+  }
+  .oud-btn-line {
+    color: #E8CF8E;
+    border: 1px solid #C9A24D;
+  }
+  .oud-btn-line:hover {
+    background: #C9A24D;
+    color: #120D09;
+  }
+  .oud-btn-dark {
+    color: #E8CF8E;
+    background: #120D09;
+  }
+  .oud-btn-dark:hover {
+    background: #2B1D14;
+  }
+  /* The outline button on sand sections */
+  .oud-btn-line.on-light {
+    color: #2B1D14;
+    border-color: #9C7A2F;
+  }
+  .oud-btn-line.on-light:hover {
+    background: #2B1D14;
+    border-color: #2B1D14;
+    color: #E8CF8E;
+  }
 }

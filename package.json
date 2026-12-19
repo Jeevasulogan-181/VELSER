@@ -5,6 +5,8 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
+    "dev:gold": "node scripts/dev-theme.mjs gold 3001",
+    "dev:admin": "node scripts/dev-theme.mjs admin 3002",
     "lint": "eslint .",
     "start": "next start"
   },

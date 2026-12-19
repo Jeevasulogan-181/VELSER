@@ -3,10 +3,11 @@ import { Hero } from "@/components/boty/hero"
 import { TrustBadges } from "@/components/boty/trust-badges"
 import { FeatureSection } from "@/components/boty/feature-section"
 import { ProductGrid } from "@/components/boty/product-grid"
-import { Testimonials } from "@/components/boty/testimonials"
+import { LaunchSpotlight } from "@/components/boty/launch-spotlight"
 import { CTABanner } from "@/components/boty/cta-banner"
 import { Newsletter } from "@/components/boty/newsletter"
 import { Footer } from "@/components/boty/footer"
+import { siteTheme } from "@/lib/site-theme"
 
 export default function HomePage() {
   return (
@@ -14,9 +15,10 @@ export default function HomePage() {
       <Header />
       <Hero />
       <TrustBadges />
+      <LaunchSpotlight />
       <ProductGrid />
-      <FeatureSection />
-      <Testimonials />
+      {/* The Ritual section is left out of the Alpine design (port 3000) */}
+      {siteTheme !== "alpine" && <FeatureSection />}
       <CTABanner />
       <Newsletter />
       <Footer />

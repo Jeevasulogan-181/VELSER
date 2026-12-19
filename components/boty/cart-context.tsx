@@ -1,7 +1,8 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
-import type { Product } from "@/lib/products"
+import { isPurchasable, type Product } from "@/lib/products"
+import { useProducts } from "./store-context"
 
 export interface CartItem {
   id: string
@@ -34,12 +35,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isOpen, setIsOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
+  const catalog = useProducts()
 
-  // Restore the cart after a refresh or a round trip to the payment gateway
+  // Restore the cart after a refresh
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) setItems(JSON.parse(saved))
+      if (saved) {
+        // Drop items that are no longer sold, and refresh prices from the catalog
+        const restored: CartItem[] = JSON.parse(saved)
+        setItems(
+          restored.flatMap((item) => {
+            const product = catalog.find((p) => p.id === item.productId)
+            return product && isPurchasable(product) && product.sizes.includes(item.size)
+              ? [{ ...item, name: product.name, price: product.price, image: product.image, description: product.description }]
+              : []
+          })
+        )
+      }
     } catch {
       // Ignore unreadable storage
     }
@@ -56,6 +69,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, hydrated])
 
   const addItem: CartContextType["addItem"] = (product, options = {}) => {
+    if (!isPurchasable(product)) return
     const size = options.size ?? product.sizes[0]
     const quantity = options.quantity ?? 1
     const id = `${product.id}__${size}`

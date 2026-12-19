@@ -2,72 +2,67 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
-import { Leaf, Flower2, Globe } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
+import { useComingSoonProduct } from "./store-context"
+import { NotesPyramid } from "./notes-pyramid"
+import { categoryLabels } from "@/lib/products"
 
+// AURELIAN "coming soon" teaser
 export function CTABanner() {
+  const product = useComingSoonProduct()
   const [isVisible, setIsVisible] = useState(false)
   const bannerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 }
-    )
-
-    if (bannerRef.current) {
-      observer.observe(bannerRef.current)
-    }
-
-    return () => {
-      if (bannerRef.current) {
-        observer.unobserve(bannerRef.current)
-      }
-    }
+    const el = bannerRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setIsVisible(true), { threshold: 0.15 })
+    observer.observe(el)
+    return () => observer.disconnect()
   }, [])
 
+  if (!product) return null
+
   return (
-    <section className="py-24 bg-background">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div 
+    <section id="coming-soon" className="py-16 md:py-20 bg-background scroll-mt-20">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div
           ref={bannerRef}
-          className={`rounded-3xl p-12 md:p-16 flex flex-col justify-center relative overflow-hidden min-h-[400px] transition-all duration-700 ease-out ${
-            isVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+          className={`grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] rounded-3xl overflow-hidden bg-card border border-primary/20 boty-shadow transition-all duration-1000 ease-out ${
+            isVisible ? "opacity-100 scale-100" : "opacity-0 scale-95"
           }`}
         >
-          {/* Background Image */}
-          <Image
-            src="/images/bf965cf4-e728-4e72-ab1b-16b1cd8f1822.png"
-            alt="Natural ingredients"
-            fill
-            className="object-cover"
-          />
-          
-          <div className="relative z-10 text-left max-w-2xl">
-            <h3 className="text-4xl md:text-5xl text-white mb-4 lg:text-5xl">
-              Rare Ingredients
-            </h3>
-            <h3 className="text-3xl md:text-4xl lg:text-5xl text-white/70 mb-8">
-              Timeless Scent
-            </h3>
-            
-            <div className="flex flex-col items-start gap-4">
-              <div className="flex items-center gap-3 text-white/90">
-                <Leaf className="w-5 h-5 flex-shrink-0" strokeWidth={1} />
-                <span className="text-base">Aged Oud & Absolutes</span>
-              </div>
-              <div className="flex items-center gap-3 text-white/90">
-                <Flower2 className="w-5 h-5 flex-shrink-0" strokeWidth={1} />
-                <span className="text-base">Master Blended</span>
-              </div>
-              <div className="flex items-center gap-3 text-white/90">
-                <Globe className="w-5 h-5 flex-shrink-0" strokeWidth={1} />
-                <span className="text-base">Ethically Sourced</span>
-              </div>
+          {/* Copy */}
+          <div className="p-8 md:p-12 flex flex-col justify-center order-2 lg:order-1">
+            <span className="text-xs tracking-[0.3em] uppercase text-primary mb-5">Coming soon · {categoryLabels[product.category]}</span>
+            <h2 className="font-serif text-5xl md:text-6xl text-foreground tracking-wide leading-none mb-3">{product.name}</h2>
+            <p className="font-serif italic text-xl md:text-2xl text-primary mb-4">{product.tagline}</p>
+            <p className="text-muted-foreground leading-relaxed mb-6 max-w-md">{product.longDescription}</p>
+            <NotesPyramid notes={product.notes} className="mb-6" />
+            <p className="text-sm text-foreground/80 mb-6">
+              {product.concentration} · {product.sizes.join(" & ")}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Link
+                href="#newsletter"
+                className="group inline-flex items-center justify-center gap-3 bg-primary text-primary-foreground px-7 py-3.5 rounded-full text-sm tracking-wide boty-transition hover:bg-primary/90"
+              >
+                Notify me at launch
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 boty-transition" />
+              </Link>
+              <Link
+                href={`/product/${product.id}`}
+                className="inline-flex items-center justify-center border border-foreground/20 text-foreground px-7 py-3.5 rounded-full text-sm tracking-wide boty-transition hover:bg-foreground/5"
+              >
+                Discover {product.name}
+              </Link>
             </div>
+          </div>
+
+          {/* Image */}
+          <div className="relative min-h-[340px] lg:min-h-full order-1 lg:order-2">
+            <Image src={product.detailImage} alt={`${product.name} — ${product.tagline}`} fill sizes="(min-width: 1024px) 460px, 100vw" className="object-cover" />
           </div>
         </div>
       </div>

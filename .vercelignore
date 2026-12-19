@@ -1,0 +1,7 @@
+# Never upload secrets, store data or local build folders to Vercel
+.env*
+!.env.example
+data/
+.next/
+.next-*/
+node_modules/

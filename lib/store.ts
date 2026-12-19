@@ -9,7 +9,8 @@ import { seedProducts, type Product } from "./products"
 import type { Order } from "./orders"
 import { contactDetails } from "./pages"
 
-const DATA_DIR = path.join(process.cwd(), "data")
+// DATA_DIR lets a host with a read-only project folder (e.g. a Vercel preview) keep the files elsewhere, such as /tmp
+const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data")
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads")
 
 export interface StoreSettings {

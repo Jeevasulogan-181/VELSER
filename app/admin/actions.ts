@@ -1,7 +1,5 @@
 "use server"
 
-import { promises as fs } from "node:fs"
-import path from "node:path"
 import { randomBytes } from "node:crypto"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
@@ -19,7 +17,7 @@ import { toWhatsAppDigits } from "@/lib/checkout"
 import { orderStatuses, type OrderStatus } from "@/lib/orders"
 import type { Availability, Category, Product } from "@/lib/products"
 import {
-  UPLOAD_DIR,
+  saveUploadFile,
   deleteProduct,
   getProductById,
   getProducts,
@@ -88,8 +86,7 @@ async function saveUpload(file: FormDataEntryValue | null, productId: string): P
   const ext = imageExtension(bytes)
   if (!ext) return { error: "Upload a JPG, PNG, WebP or AVIF image" }
   const name = `${productId}-${randomBytes(6).toString("hex")}.${ext}`
-  await fs.mkdir(UPLOAD_DIR, { recursive: true })
-  await fs.writeFile(path.join(UPLOAD_DIR, name), bytes)
+  await saveUploadFile(name, bytes)
   return `/api/uploads/${name}`
 }
 

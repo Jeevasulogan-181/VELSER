@@ -1,6 +1,6 @@
-// Server-only data store: products, orders and settings saved as JSON files in /data.
-// Shared by every dev server (shop on 3000/3001, admin on 3002) because they run from the same folder.
-// For a live deployment, swap this file for a real database — the functions below are the only API.
+// Server-only data store: products, orders, settings and subscribers.
+// Locally they are JSON files in /data, shared by every dev server (shop on 3000, admin on 3002).
+// When DATABASE_URL is set (the live Vercel sites) they live in Postgres instead: see lib/store-db.ts.
 import "server-only"
 import { promises as fs } from "node:fs"
 import path from "node:path"
@@ -8,10 +8,11 @@ import { randomBytes } from "node:crypto"
 import { seedProducts, type Product } from "./products"
 import type { Order } from "./orders"
 import { contactDetails } from "./pages"
+import { dbExclusive, dbRead, dbReadUpload, dbSaveUpload, dbWrite, usingDatabase } from "./store-db"
 
 // DATA_DIR lets a host with a read-only project folder (e.g. a Vercel preview) keep the files elsewhere, such as /tmp
 const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data")
-export const UPLOAD_DIR = path.join(DATA_DIR, "uploads")
+const UPLOAD_DIR = path.join(DATA_DIR, "uploads")
 
 export interface StoreSettings {
   /** The shop's WhatsApp number that receives orders, e.g. "+60 12-345 6789" */
@@ -44,6 +45,7 @@ async function retry<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function readJson<T>(file: string, fallback: () => T): Promise<T> {
+  if (usingDatabase) return dbRead(file, fallback)
   try {
     return JSON.parse(await retry(() => fs.readFile(path.join(DATA_DIR, file), "utf8"))) as T
   } catch (err) {
@@ -69,6 +71,7 @@ async function readJson<T>(file: string, fallback: () => T): Promise<T> {
 
 // Write to a temp file then rename, so a crash never leaves a half-written file
 async function writeJson(file: string, value: unknown) {
+  if (usingDatabase) return dbWrite(file, value)
   await fs.mkdir(DATA_DIR, { recursive: true })
   const target = path.join(DATA_DIR, file)
   const temp = `${target}.${randomBytes(4).toString("hex")}.tmp`
@@ -110,10 +113,29 @@ async function withFileLock<T>(fn: () => Promise<T>): Promise<T> {
 
 let queue: Promise<unknown> = Promise.resolve()
 function exclusive<T>(fn: () => Promise<T>): Promise<T> {
+  if (usingDatabase) return dbExclusive(fn)
   const locked = () => withFileLock(fn)
   const run = queue.then(locked, locked)
   queue = run.catch(() => undefined)
   return run
+}
+
+// ---- Uploaded product photos ----
+
+export async function saveUploadFile(name: string, bytes: Uint8Array) {
+  if (usingDatabase) return dbSaveUpload(name, bytes)
+  await fs.mkdir(UPLOAD_DIR, { recursive: true })
+  await fs.writeFile(path.join(UPLOAD_DIR, name), bytes)
+}
+
+export async function readUploadFile(name: string): Promise<Uint8Array | null> {
+  if (usingDatabase) return dbReadUpload(name)
+  try {
+    return new Uint8Array(await fs.readFile(path.join(UPLOAD_DIR, name)))
+  } catch (err) {
+    if (code(err) === "ENOENT") return null
+    throw err
+  }
 }
 
 // ---- Products ----
